@@ -36,20 +36,32 @@ def decode(error: BaseException, fallback: type[DatabaseExc]) -> DatabaseExc:
     # Psycopg exposes protocol fields through diag on the original error.
     source = error.__cause__ or error
     diag: object = getattr(error, "diag", None) or source
-    state = (
-        as_sqlstate(getattr(error, "sqlstate", None))
-        or as_sqlstate(getattr(error, "pgcode", None))
-        or as_sqlstate(getattr(source, "sqlstate", None))
-    )
+    state = None
+    for origin, attribute in (
+        (error, "sqlstate"),
+        (error, "pgcode"),
+        (source, "sqlstate"),
+    ):
+        code = getattr(origin, attribute, None)
+        state = as_sqlstate(code)
+        if state:
+            break
     category = _CODES.get(state) if state else None
     exc = category or state_type(state, fallback)
-    column = as_str(getattr(diag, "column_name", None))
+    raw_column_name = getattr(diag, "column_name", None)
+    column = as_str(raw_column_name)
+    raw_schema_name = getattr(diag, "schema_name", None)
+    schema = as_str(raw_schema_name)
+    raw_table_name = getattr(diag, "table_name", None)
+    table = as_str(raw_table_name)
+    raw_constraint_name = getattr(diag, "constraint_name", None)
+    constraint = as_str(raw_constraint_name)
     return exc(
         dialect="postgresql",
         native_code=state,
         sqlstate=state,
-        schema=as_str(getattr(diag, "schema_name", None)),
-        table=as_str(getattr(diag, "table_name", None)),
-        constraint=as_str(getattr(diag, "constraint_name", None)),
+        schema=schema,
+        table=table,
+        constraint=constraint,
         columns=(column,) if column else None,
     )

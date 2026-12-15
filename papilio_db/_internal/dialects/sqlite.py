@@ -53,7 +53,8 @@ _PRIMARY: dict[int, type[DatabaseExc]] = {
 
 
 def decode(error: BaseException, fallback: type[DatabaseExc]) -> DatabaseExc:
-    code = as_int(getattr(error, "sqlite_errorcode", None))
+    raw_sqlite_errorcode = getattr(error, "sqlite_errorcode", None)
+    code = as_int(raw_sqlite_errorcode)
     message = as_str(error.args[0]) if error.args else None
     exc = fallback
     location: Location = {}

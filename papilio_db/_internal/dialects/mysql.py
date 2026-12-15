@@ -96,11 +96,12 @@ def decode_mysql(
     check_pattern: Pattern[str],
 ) -> DatabaseExc:
     args = error.args
-    code = as_int(getattr(error, "errno", None)) or (as_int(args[0]) if args else None)
-    state = as_sqlstate(getattr(error, "sqlstate", None))
-    message = as_str(getattr(error, "msg", None)) or (
-        as_str(args[1]) if len(args) > 1 else None
-    )
+    raw_errno = getattr(error, "errno", None)
+    code = as_int(raw_errno) or (as_int(args[0]) if args else None)
+    raw_sqlstate = getattr(error, "sqlstate", None)
+    state = as_sqlstate(raw_sqlstate)
+    raw_msg = getattr(error, "msg", None)
+    message = as_str(raw_msg) or (as_str(args[1]) if len(args) > 1 else None)
     category = (specific_codes.get(code) or _CODES.get(code)) if code else None
     exc = category or state_type(state, fallback)
     location: Location = {}

@@ -106,11 +106,14 @@ _DRIVER_CODES: dict[str, type[DatabaseExc]] = {
 
 def decode(error: BaseException, fallback: type[DatabaseExc]) -> DatabaseExc:
     source: object = error.args[0] if error.args else None
-    code = as_int(getattr(source, "code", None))
-    full_code = as_str(getattr(source, "full_code", None))
+    raw_code = getattr(source, "code", None)
+    code = as_int(raw_code)
+    raw_full_code = getattr(source, "full_code", None)
+    full_code = as_str(raw_full_code)
     if full_code and not _FULL_CODE.fullmatch(full_code):
         full_code = None
-    message = as_str(getattr(source, "message", None))
+    raw_message = getattr(source, "message", None)
+    message = as_str(raw_message)
     return _decode(fallback, code, full_code, message)
 
 
@@ -147,7 +150,8 @@ def _decode(
             if match:
                 location["schema"] = match[1].strip('"')
                 location["constraint"] = match[2].strip('"')
-                detail = _TABLE_COLUMNS.match(message, match.end())
+                offset = match.end()
+                detail = _TABLE_COLUMNS.match(message, offset)
                 if detail:
                     location = {
                         "schema": detail[1].strip('"'),
