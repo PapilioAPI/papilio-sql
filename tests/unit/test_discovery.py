@@ -75,3 +75,13 @@ def test_from_path_accepts_an_imported_package(
     assert names == [name, f"{name}.orders", f"{name}.orders.models"]
     assert f"{name}.orders.models" not in sys.modules
     assert [item.__name__ for item in handle(names)] == names
+
+
+def test_directory_selection_skips_non_modules_and_preserves_order(
+    tmp_path: Path,
+) -> None:
+    app = tmp_path / "app"
+    app.mkdir()
+    for path in ["z.py", "notes.md", "bad-name.py", "a.py", "skipped.PY"]:
+        (app / path).touch()
+    assert from_path(app, base=tmp_path) == ["app.a", "app.z"]

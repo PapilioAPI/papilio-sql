@@ -1,10 +1,10 @@
 import sys
-from collections.abc import Iterable, Iterator
-from importlib import import_module
+from collections.abc import Iterator
 from importlib.util import find_spec
 from pathlib import Path
-from pkgutil import walk_packages
 from types import ModuleType
+
+from papilio_tools import discovery
 
 type DiscoverySource = str | Path | ModuleType
 
@@ -18,41 +18,44 @@ def _module_name(relative: Path) -> str | None:
     return None
 
 
-def _python_files(directory: Path, pattern: str) -> Iterator[Path]:
-    for file in sorted(directory.rglob(pattern, case_sensitive=True)):
-        parts = file.relative_to(directory).with_suffix("").parts
-        if file.is_file() and all(part.isidentifier() for part in parts):
+def _python_files(directory: Path, filename: str | None = None) -> Iterator[Path]:
+    for file in discovery.from_path(directory):
+        if file.suffix != ".py" or (filename is not None and file.name != filename):
+            continue
+        relative = file.relative_to(directory)
+        parts = relative.with_suffix("").parts
+        if all(part.isidentifier() for part in parts):
             yield file
 
 
 def from_file(file: str | Path, *, base: str | Path = ".") -> list[str]:
     """Select one Python module by file path relative to an import root."""
     source = Path(file).resolve(strict=True)
-    relative = source.relative_to(Path(base).resolve())
+    root = Path(base).resolve()
+    relative = source.relative_to(root)
     name = _module_name(relative)
     if source.suffix != ".py" or not source.is_file() or name is None:
         raise ValueError(f"Expected a Python module file: {source}")
     return [name]
 
 
-def _from_directory(path: str | Path, pattern: str, base: str | Path) -> list[str]:
+def _from_directory(
+    path: str | Path, filename: str | None, base: str | Path
+) -> list[str]:
     directory = Path(path).resolve(strict=True)
     if not directory.is_dir():
         raise NotADirectoryError(directory)
     root = Path(base).resolve()
     directory.relative_to(root)
-    return [
-        name
-        for file in _python_files(directory, pattern)
-        if (name := _module_name(file.relative_to(root))) is not None
-    ]
+    paths = (file.relative_to(root) for file in _python_files(directory, filename))
+    return [name for path in paths if (name := _module_name(path)) is not None]
 
 
 def from_path(path: str | Path | ModuleType, *, base: str | Path = ".") -> list[str]:
     """Select Python modules under a package or directory recursively."""
     if isinstance(path, ModuleType):
-        return [path.__name__, *sorted(_package_names(path))]
-    return _from_directory(path, "*.py", base)
+        return discovery.from_path(path)
+    return _from_directory(path, None, base)
 
 
 def find_files(path: str | Path, *, filename: str, base: str | Path = ".") -> list[str]:
@@ -65,8 +68,8 @@ def find_files(path: str | Path, *, filename: str, base: str | Path = ".") -> li
 
 def handle(*selections: list[str] | tuple[str, ...]) -> list[ModuleType]:
     """Import selected module names once, in selection order."""
-    names = dict.fromkeys(name for selection in selections for name in selection)
-    return [import_module(name) for name in names]
+    names = [name for selection in selections for name in selection]
+    return discovery.load_modules(*names)
 
 
 def _import_file(file: Path) -> ModuleType:
@@ -75,7 +78,8 @@ def _import_file(file: Path) -> ModuleType:
         directory = Path(root).resolve()
         if not file.is_relative_to(directory):
             continue
-        name = _module_name(file.relative_to(directory))
+        relative = file.relative_to(directory)
+        name = _module_name(relative)
         if name is None:
             continue
         try:
@@ -85,26 +89,14 @@ def _import_file(file: Path) -> ModuleType:
                 continue
             raise
         if spec is not None and spec.origin and Path(spec.origin).resolve() == file:
-            return import_module(name)
+            return discovery.load_module(name)
     raise ImportError(f"Discovery source {file} must be on the Python import path.")
-
-
-def _package_names(module: ModuleType) -> Iterator[str]:
-    package_paths: Iterable[str] = getattr(module, "__path__", ())
-    for entry in walk_packages(package_paths, f"{module.__name__}."):
-        yield entry.name
-
-
-def _package_modules(module: ModuleType) -> Iterator[ModuleType]:
-    yield module
-    for name in _package_names(module):
-        yield import_module(name)
 
 
 def _path_modules(source: Path) -> Iterator[ModuleType]:
     source = source.resolve(strict=True)
     if source.is_dir():
-        for file in _python_files(source, "*.py"):
+        for file in _python_files(source):
             yield _import_file(file)
     elif source.suffix == ".py":
         yield _import_file(source)
@@ -125,10 +117,12 @@ def discover_modules(*sources: DiscoverySource) -> Iterator[ModuleType]:
                 "A discovery source must name a module, file or directory."
             )
         elif "/" in source or "\\" in source or source.endswith(".py"):
-            modules = _path_modules(Path(source))
+            path = Path(source)
+            modules = _path_modules(path)
         else:
-            root = import_module(source)
-            modules = _package_modules(root)
+            root = discovery.load_module(source)
+            names = discovery.from_path(root)
+            modules = map(discovery.load_module, names)
         for module in modules:
             if module.__name__ not in seen:
                 seen.add(module.__name__)
