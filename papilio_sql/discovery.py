@@ -27,10 +27,7 @@ def _python_files(directory: Path, filename: str | None = None) -> Generator[Pat
     for file in files:
         if file.suffix != ".py":
             continue
-        relative = file.relative_to(directory)
-        parts = relative.with_suffix("").parts
-        if all(part.isidentifier() for part in parts):
-            yield file
+        yield file
 
 
 def from_file(file: str | Path, *, base: str | Path = ".") -> list[str]:
@@ -77,10 +74,9 @@ def handle(*selections: list[str] | tuple[str, ...]) -> list[ModuleType]:
     return discovery.load_modules(*names)
 
 
-def _import_file(file: Path) -> ModuleType:
+def _import_file(file: Path, roots: tuple[Path, ...]) -> ModuleType:
     file = file.resolve()
-    for root in sys.path:
-        directory = Path(root).resolve()
+    for directory in roots:
         if not file.is_relative_to(directory):
             continue
         relative = file.relative_to(directory)
@@ -100,11 +96,15 @@ def _import_file(file: Path) -> ModuleType:
 
 def _path_modules(source: Path) -> Generator[ModuleType]:
     source = source.resolve(strict=True)
+    # Import roots are shared by all files in this discovery run.
+    roots = tuple(Path(root).resolve() for root in sys.path)
     if source.is_dir():
         for file in _python_files(source):
-            yield _import_file(file)
+            relative = file.relative_to(source)
+            if all(part.isidentifier() for part in relative.with_suffix("").parts):
+                yield _import_file(file, roots)
     elif source.suffix == ".py":
-        yield _import_file(source)
+        yield _import_file(source, roots)
     else:
         raise ValueError(f"Expected a Python file or directory: {source}")
 
