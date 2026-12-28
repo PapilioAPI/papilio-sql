@@ -23,3 +23,7 @@ graph LR
 ## Import migration
 
 This project owns the shared functionality extracted from `papilio-db`. Import it through `papilio_sql`. [See usage](docs/README.md).
+
+## Discovery and driver errors
+
+Path discovery resolves the import roots once per scan. File selectors return module names without importing application code. Driver exceptions are decoded only on failure. PostgreSQL diagnostics may come from the outer adapter or its native cause, including the Psycopg diagnostics object.

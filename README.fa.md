@@ -8,9 +8,7 @@
 
 [English](README.md) · [راهنما](docs/README.md) · [معماری](ARCHITECTURE.md) · [مشارکت](CONTRIBUTING.md) · [امنیت](SECURITY.md) · [MIT](LICENSE)
 
-شناسایی خطاهای درایورهای SQL و کشف ماژول‌های پایگاه داده با خطاهای یکسان بین ORMها.
-
-خطای درایور را بر اساس گویش SQL تبدیل کنید. با translate می‌توانید خطای مشترک و علت اولیه را کنار هم داشته باشید.
+با این بسته می‌توانید خطاهای درایورهای SQL را به خطاهای مشترک پایتون تبدیل کنید و ماژول‌های حاوی مدل‌ها را مستقل از ORM پیدا کنید.
 
 ## نصب از سورس
 
@@ -39,5 +37,13 @@ with closing(sqlite3.connect(":memory:")) as db:
     except ConflictExc as error:
         assert isinstance(error.__cause__, sqlite3.IntegrityError)
 ```
+
+## خطاهای درایور و کشف ماژول‌ها
+
+برای دریافت خطای تبدیل‌شده از `decode(dialect, error)` استفاده کنید. با `translate` خطا همان‌جا رخ می‌دهد و علت اولیه در `__cause__` باقی می‌ماند. کنترل تراکنش با فراخواننده است. کلیدهای قابل استفاده `postgresql`، `postgres`، `sqlite`، `mysql`، `mariadb`، `mssql`، `oracle` و `oracle+odbc` هستند.
+
+برای PostgreSQL کد SQLSTATE و محل خطا از خطای اصلی درایور یا علت زنجیره‌شدهٔ آن خوانده می‌شوند. هنگام نقض یکتایی، در صورت وجود اطلاعات، نام جدول و قید در `error.table` و `error.constraint` در دسترس‌اند.
+
+با `discovery.find_files("apps", filename="models.py")` نام ماژول‌ها را بدون بارگذاری بگیرید. برای بارگذاری هنگام راه‌اندازی، نام‌ها را به `discovery.handle` بدهید. [راهنمای کشف ماژول‌ها](docs/discovery.md) مسیر پایه و انتخاب یک فایل را هم توضیح می‌دهد.
 
 [راهنمای استفاده و تنظیمات](docs/README.md) · [GitHub Issues](https://github.com/PapilioAPI/papilio-sql/issues)
