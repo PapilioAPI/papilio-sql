@@ -57,3 +57,22 @@ def test_postgres_alias_and_driver_diagnostics() -> None:
         assert result.table == "entry"
         assert result.constraint == "entry_number_key"
     assert isinstance(decode("postgresql", Exception()), DatabaseExc)
+
+
+def test_postgres_reads_chained_psycopg_diagnostics() -> None:
+    class Diagnostics:
+        constraint_name = "orders_number_key"
+        table_name = "orders"
+        schema_name = "sales"
+
+    class DriverError(Exception):
+        pgcode = "23505"
+        diag = Diagnostics()
+
+    wrapper = RuntimeError("statement failed")
+    wrapper.__cause__ = DriverError()
+    result = decode("postgres", wrapper)
+    assert isinstance(result, ConflictExc)
+    assert result.schema == "sales"
+    assert result.table == "orders"
+    assert result.constraint == "orders_number_key"
