@@ -1,4 +1,5 @@
-from ...tools.exceptions import (
+from ..diagnostics import as_sqlstate, as_str, state_type
+from ..exceptions import (
     CheckExc,
     ConflictExc,
     ConnectionExc,
@@ -10,7 +11,6 @@ from ...tools.exceptions import (
     NotNullExc,
     PermissionExc,
 )
-from .._diagnostics import as_sqlstate, as_str, state_type
 
 _CODES: dict[str, type[DatabaseExc]] = {
     "23502": NotNullExc,

@@ -1,6 +1,6 @@
 from re import compile
 
-from ...tools.exceptions import CheckExc, DatabaseExc, QueryTimeoutExc
+from ..exceptions import CheckExc, DatabaseExc, QueryTimeoutExc
 from .mysql import decode_mysql
 
 _CHECK = compile(r"CONSTRAINT `([\w$]+)` failed for `([\w$]+)`\.`([\w$]+)`")

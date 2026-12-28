@@ -1,6 +1,7 @@
 from re import compile
 
-from ...tools.exceptions import (
+from ..diagnostics import Location, as_int, as_str
+from ..exceptions import (
     CheckExc,
     ConflictExc,
     DatabaseExc,
@@ -17,7 +18,6 @@ from ...tools.exceptions import (
     ResourceExc,
     StatementExc,
 )
-from .._diagnostics import Location, as_int, as_str
 
 _COLUMN = r"\w+\.\w+"
 _COLUMNS = compile(

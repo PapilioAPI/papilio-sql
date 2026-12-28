@@ -1,6 +1,7 @@
 from re import IGNORECASE, compile
 
-from ...tools.exceptions import (
+from ..diagnostics import Location, as_int, as_sqlstate, as_str, state_type
+from ..exceptions import (
     AuthenticationExc,
     CheckExc,
     ConflictExc,
@@ -23,7 +24,6 @@ from ...tools.exceptions import (
     TransactionExc,
     UnsupportedOperationExc,
 )
-from .._diagnostics import Location, as_int, as_sqlstate, as_str, state_type
 
 _NAME = r'(?:[\w$#]+|"[\w$#]+")'
 _CONSTRAINT = compile(

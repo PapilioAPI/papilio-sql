@@ -1,0 +1,42 @@
+[build-system]
+requires = ["hatchling>=1.32,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "papilio-sql"
+version = "0.1.0.dev0"
+description = "SQL diagnostics, dialect errors and database discovery"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.13"
+dependencies = ["papilio-helpers==0.1.0.dev0"]
+
+[project.urls]
+Source = "https://github.com/PapilioAPI/papilio-sql"
+Documentation = "https://github.com/PapilioAPI/papilio-sql/tree/main/docs"
+Issues = "https://github.com/PapilioAPI/papilio-sql/issues"
+
+[dependency-groups]
+test = ["pytest>=9,<10"]
+dev = ["ruff>=0.15,<1", "pyright>=1.1.390,<2"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["papilio_sql"]
+
+[tool.hatch.build.targets.sdist]
+only-include = ["papilio_sql", "tests", "docs", "assets", "benchmarks", "scripts", "typings", "CHANGELOG.md", "LICENSE", "README.md", "README.fa.md", "SECURITY.md", "CONTRIBUTING.md", "ARCHITECTURE.md", "pyproject.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.pyright]
+include = ["papilio_sql", "tests"]
+pythonVersion = "3.13"
+typeCheckingMode = "strict"

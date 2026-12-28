@@ -1,6 +1,7 @@
 from re import compile
 
-from ...tools.exceptions import (
+from ..diagnostics import Location, as_sqlstate, as_str, state_type
+from ..exceptions import (
     AuthenticationExc,
     CheckExc,
     ConflictExc,
@@ -19,7 +20,6 @@ from ...tools.exceptions import (
     StatementExc,
     TransactionExc,
 )
-from .._diagnostics import Location, as_sqlstate, as_str, state_type
 
 _ODBC_NUMBER = compile(r"\((-?\d{1,10})\) \(SQL\w+\)\s*\Z")
 _NAME = r"[\w$#@]+"

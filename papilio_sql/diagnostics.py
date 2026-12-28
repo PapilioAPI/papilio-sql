@@ -1,7 +1,7 @@
 from re import compile
 from typing import TypedDict
 
-from ..tools.exceptions import (
+from .exceptions import (
     AuthenticationExc,
     ConnectionExc,
     DatabaseExc,

@@ -4,7 +4,7 @@ from uuid import uuid4
 
 import pytest
 
-from papilio_db.tools.discovery import find_files, from_file, from_path, handle
+from papilio_sql.discovery import find_files, from_file, from_path, handle
 
 
 def test_selectors_return_module_names_and_handle_imports_only_the_selection(

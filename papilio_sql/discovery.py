@@ -1,10 +1,10 @@
 import sys
-from collections.abc import Iterator
+from collections.abc import Generator
 from importlib.util import find_spec
 from pathlib import Path
 from types import ModuleType
 
-from papilio_tools import discovery
+from papilio_helpers import discovery
 
 type DiscoverySource = str | Path | ModuleType
 
@@ -18,9 +18,14 @@ def _module_name(relative: Path) -> str | None:
     return None
 
 
-def _python_files(directory: Path, filename: str | None = None) -> Iterator[Path]:
-    for file in discovery.from_path(directory):
-        if file.suffix != ".py" or (filename is not None and file.name != filename):
+def _python_files(directory: Path, filename: str | None = None) -> Generator[Path]:
+    files = (
+        discovery.from_path(directory)
+        if filename is None
+        else discovery.find_named(directory, filename=filename)
+    )
+    for file in files:
+        if file.suffix != ".py":
             continue
         relative = file.relative_to(directory)
         parts = relative.with_suffix("").parts
@@ -93,7 +98,7 @@ def _import_file(file: Path) -> ModuleType:
     raise ImportError(f"Discovery source {file} must be on the Python import path.")
 
 
-def _path_modules(source: Path) -> Iterator[ModuleType]:
+def _path_modules(source: Path) -> Generator[ModuleType]:
     source = source.resolve(strict=True)
     if source.is_dir():
         for file in _python_files(source):
@@ -104,7 +109,7 @@ def _path_modules(source: Path) -> Iterator[ModuleType]:
         raise ValueError(f"Expected a Python file or directory: {source}")
 
 
-def discover_modules(*sources: DiscoverySource) -> Iterator[ModuleType]:
+def discover_modules(*sources: DiscoverySource) -> Generator[ModuleType]:
     """Import the specified modules, packages, Python files or directories."""
     seen: set[str] = set()
     for source in sources:

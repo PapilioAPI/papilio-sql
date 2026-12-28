@@ -1,7 +1,8 @@
 from re import Pattern, compile
 from typing import Literal
 
-from ...tools.exceptions import (
+from ..diagnostics import Location, as_int, as_sqlstate, as_str, state_type
+from ..exceptions import (
     AuthenticationExc,
     CheckExc,
     ConflictExc,
@@ -23,7 +24,6 @@ from ...tools.exceptions import (
     StatementExc,
     UnsupportedOperationExc,
 )
-from .._diagnostics import Location, as_int, as_sqlstate, as_str, state_type
 
 _DUPLICATE = compile(r"Duplicate entry '[\s\S]*' for key '([\w$]+)(?:\.([\w$]+))?'")
 _NOT_NULL = compile(r"Column '([\w$]+)' cannot be null")
