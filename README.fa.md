@@ -1,7 +1,7 @@
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
-    <img src="assets/banner-light.svg" width="540" alt="Papilio SQL">
+    <img src="assets/banner-light.svg" width="1120" alt="Papilio SQL">
   </picture>
   <h1>Papilio SQL</h1>
 </div>
@@ -10,9 +10,9 @@
 
 با این بسته می‌توانید خطاهای درایورهای SQL را به خطاهای مشترک پایتون تبدیل کنید و ماژول‌های حاوی مدل‌ها را مستقل از ORM پیدا کنید.
 
-## نصب از سورس
+## نصب از کد محلی
 
-نسخهٔ توسعه • پایتون >=3.13. در محیط مجازی و از ریشهٔ مخزن اجرا کنید.
+پایتون >=3.13 · دستور را از ریشهٔ مخزن در یک محیط مجازی اجرا کنید.
 
 ```sh
 python -m pip install "papilio-helpers @ git+https://github.com/PapilioAPI/papilio-helpers.git@main" .
@@ -45,5 +45,9 @@ with closing(sqlite3.connect(":memory:")) as db:
 برای PostgreSQL کد SQLSTATE و محل خطا از خطای اصلی درایور یا علت زنجیره‌شدهٔ آن خوانده می‌شوند. هنگام نقض یکتایی، در صورت وجود اطلاعات، نام جدول و قید در `error.table` و `error.constraint` در دسترس‌اند.
 
 با `discovery.find_files("apps", filename="models.py")` نام ماژول‌ها را بدون بارگذاری بگیرید. برای بارگذاری هنگام راه‌اندازی، نام‌ها را به `discovery.handle` بدهید. [راهنمای کشف ماژول‌ها](docs/discovery.md) مسیر پایه و انتخاب یک فایل را هم توضیح می‌دهد.
+
+## بسته‌های مرتبط
+
+[`papilio-sqlalchemy`](https://github.com/PapilioAPI/papilio-sqlalchemy) · [`papilio-tortoise`](https://github.com/PapilioAPI/papilio-tortoise) · [`papilio-oxyde`](https://github.com/PapilioAPI/papilio-oxyde) · [همهٔ بسته‌های Papilio](https://github.com/PapilioAPI/papilio/blob/main/README.fa.md#ابزارهای-اکوسیستم)
 
 [راهنمای استفاده و تنظیمات](docs/README.md) · [GitHub Issues](https://github.com/PapilioAPI/papilio-sql/issues)
